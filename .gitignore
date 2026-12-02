@@ -1,0 +1,19 @@
+# Local Claude Code skills, commands and settings (not part of the app)
+.claude/
+
+# Audit fix kits contain vulnerability details. Never commit them.
+SECURITY-FIXES.md
+*-FIXES.md
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

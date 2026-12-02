@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src https://api.data.gov.my; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f0f9ff">
+  <meta name="description" content="Today's weather forecast, seven day outlook, and official weather warnings for destinations across Malaysia.">
+  <title>Skycast — Malaysian Weather</title>
+  <link rel="preload" href="fonts/fira-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to forecast</a>
+  <div class="aurora" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#main" aria-label="Skycast home">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="20" cy="12" r="6" fill="#F59E0B"/><path d="M10 26h13a5.5 5.5 0 0 0 .6-10.97A7.5 7.5 0 0 0 9.3 17.1 4.5 4.5 0 0 0 10 26Z" fill="#fff" stroke="#0284C7" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span class="brand-name">Skycast<span class="brand-tag">Malaysia</span></span>
+      </a>
+
+      <div class="search" id="search">
+        <label class="visually-hidden" for="location-search">Search locations in Malaysia</label>
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input id="location-search" type="search" placeholder="Search a city or district" autocomplete="off" spellcheck="false"
+          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" aria-describedby="search-hint">
+        <kbd id="search-kbd" class="search-kbd" aria-hidden="true">Ctrl K</kbd>
+        <span id="search-hint" class="visually-hidden">Use the up and down arrow keys to choose a location, then press Enter.</span>
+        <ul id="search-results" class="search-results" role="listbox" aria-label="Matching locations" hidden></ul>
+      </div>
+
+      <button id="refresh-button" class="icon-button" type="button" aria-label="Refresh forecast">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.8-3.5L3 10m0 0V4.5M3 10h5.5M4 13a8 8 0 0 0 14.8 3.5L21 14m0 0v5.5m0-5.5h-5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <div id="error-banner" class="banner banner-error" role="alert" hidden>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v5.5m0 3.5h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>We couldn’t reach Malaysia’s weather feed. Check your connection and try again.</span>
+      <button id="retry-button" class="button" type="button">Try again</button>
+    </div>
+    <p id="loading-banner" class="visually-hidden" role="status">Loading today’s official Malaysia forecast…</p>
+
+    <div class="grid">
+      <section class="hero" id="hero" data-sky="clear" aria-labelledby="hero-location">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="hero-top">
+          <div>
+            <p id="date-label" class="hero-date">Today</p>
+            <h1 id="hero-location" class="hero-location">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.8"/></svg>
+              <span id="hero-place">Kuala Lumpur</span>
+            </h1>
+            <p id="hero-state" class="hero-state">Kuala Lumpur, Malaysia</p>
+          </div>
+          <p id="updated-label" class="chip chip-glass"><span class="dot" aria-hidden="true"></span><span>Loading</span></p>
+        </div>
+
+        <div class="hero-main">
+          <span id="hero-icon" class="hero-icon" aria-hidden="true"></span>
+          <div>
+            <p class="hero-temp"><span id="hero-temp">--</span><span class="deg">°</span></p>
+            <p class="hero-temp-label">Today’s forecast high</p>
+          </div>
+        </div>
+        <p id="hero-condition" class="hero-condition">Loading local skies</p>
+
+        <dl class="hero-stats">
+          <div class="stat"><dt>Low</dt><dd id="detail-low">--°</dd></div>
+          <div class="stat"><dt>High</dt><dd id="detail-high">--°</dd></div>
+          <div class="stat"><dt>When</dt><dd id="detail-summary">--</dd></div>
+        </dl>
+      </section>
+
+      <section class="card today-card" aria-labelledby="today-title">
+        <div class="card-head">
+          <h2 id="today-title">Today’s outlook</h2>
+          <span class="card-kicker">By time of day</span>
+        </div>
+        <ul id="period-list" class="period-list">
+          <li class="period skeleton-row"></li><li class="period skeleton-row"></li><li class="period skeleton-row"></li>
+        </ul>
+        <p class="note">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          MET Malaysia publishes daily forecasts, not hourly readings.
+        </p>
+      </section>
+
+      <section class="card week-card" id="week" aria-labelledby="week-title">
+        <div class="card-head">
+          <h2 id="week-title">7-day forecast</h2>
+          <span id="week-location" class="card-kicker">Kuala Lumpur</span>
+        </div>
+        <ol id="forecast-list" class="week-list" aria-live="polite">
+          <li class="day skeleton-row"></li><li class="day skeleton-row"></li><li class="day skeleton-row"></li><li class="day skeleton-row"></li><li class="day skeleton-row"></li><li class="day skeleton-row"></li><li class="day skeleton-row"></li>
+        </ol>
+      </section>
+
+      <section class="card alerts-card" id="alerts" aria-labelledby="alerts-title">
+        <div class="card-head">
+          <h2 id="alerts-title">Weather warnings <span id="alert-count" class="count" hidden>0</span></h2>
+          <span class="card-kicker">From MET Malaysia</span>
+        </div>
+        <div id="alerts-list" class="alerts-list" aria-live="polite">
+          <div class="empty"><div><strong>Checking active warnings</strong><p>Official weather warnings will appear here.</p></div></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Weather data by <a href="https://www.met.gov.my/" target="_blank" rel="noopener noreferrer">MET Malaysia</a> via <a href="https://data.gov.my/" target="_blank" rel="noopener noreferrer">data.gov.my</a> · Open government data, CC BY 4.0</p>
+    <a href="https://developer.data.gov.my/realtime-api/weather" target="_blank" rel="noopener noreferrer">About the data</a>
+  </footer>
+</body>
+</html>
